@@ -1,0 +1,638 @@
+/* =========================================
+   1. GLOBAL LAYOUT
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #f4f6fa;
+  color: #243047;
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+  min-height: 100vh;
+  background: #f4f6fa;
+}
+
+
+/* =========================================
+   2. TOP HORIZONTAL NAVIGATION
+========================================= */
+
+.sidebar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: nowrap;
+
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+
+  min-height: 82px;
+  height: auto;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  padding: 12px 25px !important;
+
+  background: #142239;
+  color: white;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  gap: 20px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Brand */
+
+.sidebar > div:first-child {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-bottom: 0 !important;
+  gap: 12px !important;
+}
+
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  border-radius: 11px;
+  background: #3978e7;
+
+  display: grid;
+  place-items: center;
+}
+
+.sidebar .brand-icon + div h4 {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.sidebar .brand-icon + div small {
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+/* Workspace label */
+
+.sidebar-heading {
+  flex: 0 0 auto;
+
+  color: #8295ae;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+/* Navigation links */
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+
+  gap: 9px;
+
+  padding: 12px 15px;
+  margin: 0 !important;
+
+  color: #b8c5d7;
+  border-radius: 8px;
+
+  font-size: 12px;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background: #203650;
+  color: #ffffff;
+}
+
+.sidebar-link.active {
+  background: #263e60;
+  color: #ffffff;
+}
+
+/* Backend and model status section */
+
+.sidebar > .mt-auto {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  flex: 0 0 auto;
+
+  gap: 16px;
+
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+}
+
+.sidebar-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin: 0 !important;
+
+  color: #bdcada;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sidebar-status strong {
+  color: #ffffff;
+  font-size: 11px;
+  margin-left: 3px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot.online {
+  background: #38d49a;
+}
+
+.status-dot.offline {
+  background: #ed6b6b;
+}
+
+.sidebar > .mt-auto hr {
+  display: none;
+}
+
+.sidebar-version,
+.sidebar > .mt-auto small {
+  color: #8295ae;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   3. MAIN DASHBOARD
+========================================= */
+
+.main-content {
+  display: block;
+
+  flex: 1 1 auto !important;
+
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+
+  min-height: calc(100vh - 82px);
+
+  margin: 0;
+  padding: 32px !important;
+
+  overflow-x: hidden;
+
+  background: #f4f6fa;
+}
+
+
+/* =========================================
+   4. HEADINGS AND TEXT
+========================================= */
+
+.main-content h2 {
+  color: #243047;
+  letter-spacing: -0.5px;
+}
+
+.main-content h4,
+.main-content h5,
+.main-content h6 {
+  color: #26364d;
+}
+
+.main-content p {
+  line-height: 1.6;
+}
+
+.main-content .text-secondary {
+  color: #7d8999 !important;
+}
+
+
+/* =========================================
+   5. STATUS CARDS
+========================================= */
+
+.status-icon {
+  width: 45px;
+  height: 45px;
+  min-width: 45px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   6. GENERAL CARDS
+========================================= */
+
+.main-content .card {
+  border-radius: 12px;
+  border: 1px solid #e9edf3 !important;
+  background: #ffffff;
+}
+
+.main-content .card-body {
+  min-width: 0;
+}
+
+.main-content .shadow-sm {
+  box-shadow: 0 3px 15px rgba(25, 48, 80, 0.04) !important;
+}
+
+
+/* =========================================
+   7. FORM CONTROLS
+========================================= */
+
+.main-content .form-label {
+  color: #53637a;
+}
+
+.main-content .form-control {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+
+  border: 1px solid #dfe6f0;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: #243047;
+
+  font-size: 13px;
+  padding: 10px 12px;
+
+  box-shadow: none;
+}
+
+.main-content .form-control:focus {
+  border-color: #5987e6;
+  box-shadow: 0 0 0 3px rgba(89, 135, 230, 0.12);
+}
+
+
+/* =========================================
+   8. BUTTONS
+========================================= */
+
+.main-content .btn {
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.main-content .btn-primary {
+  background: #3977e6;
+  border-color: #3977e6;
+  color: #ffffff;
+}
+
+.main-content .btn-primary:hover {
+  background: #2867d5;
+  border-color: #2867d5;
+}
+
+.main-content .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   9. TEMPERATURE CHART
+========================================= */
+
+.chart-container {
+  width: 100%;
+  height: 320px;
+  min-width: 0;
+  margin-top: 20px;
+}
+
+
+/* =========================================
+   10. NINE-ZONE TEMPERATURE MAP
+========================================= */
+
+.zone-box {
+  height: 100%;
+  min-height: 120px;
+
+  border: 1px solid #e5eaf1;
+  background: #f8fafd;
+
+  text-align: center;
+  padding: 20px 8px;
+
+  border-radius: 10px;
+  transition: transform 0.2s ease;
+}
+
+.zone-box:hover {
+  transform: translateY(-2px);
+}
+
+.zone-box h4 {
+  font-size: 22px;
+  color: #26364d;
+}
+
+
+/* =========================================
+   11. HVAC ACTIONS
+========================================= */
+
+.action-box {
+  min-height: 55px;
+  padding: 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  border: 1px solid #e5eaf1;
+  background: #f8fafd;
+
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.action-badge {
+  padding: 7px 11px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+
+.action-cool {
+  color: #2462c4;
+  background: #e4eeff;
+}
+
+.action-heat {
+  color: #bd6528;
+  background: #ffeddd;
+}
+
+.action-off {
+  color: #617084;
+  background: #e9edf2;
+}
+
+
+/* =========================================
+   12. COMPARISON TABLE
+========================================= */
+
+.main-content .table {
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.main-content .table th {
+  color: #53637a;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.main-content .table td {
+  padding: 14px 12px;
+}
+
+.main-content .table-responsive {
+  width: 100%;
+}
+
+
+/* =========================================
+   13. ALERTS
+========================================= */
+
+.main-content .alert {
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   14. LOADING
+========================================= */
+
+.main-content .spinner-border {
+  flex-shrink: 0;
+}
+
+.main-content .spinner-border-sm {
+  width: 16px;
+  height: 16px;
+}
+
+
+/* =========================================
+   15. FOOTER
+========================================= */
+
+.main-content footer {
+  color: #8a96a6;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   16. TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1100px) {
+  .sidebar {
+    gap: 12px;
+    padding: 12px 15px !important;
+  }
+
+  .sidebar-link {
+    padding: 11px;
+    font-size: 11px;
+  }
+
+  .sidebar > .mt-auto {
+    gap: 10px;
+  }
+
+  .main-content {
+    padding: 24px !important;
+  }
+}
+
+
+/* =========================================
+   17. MOBILE NAVIGATION
+========================================= */
+
+@media (max-width: 767px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+
+    min-height: auto;
+    height: auto;
+
+    padding: 12px !important;
+    gap: 8px;
+
+    overflow: visible;
+  }
+
+  .sidebar > div:first-child {
+    width: 100%;
+    margin-bottom: 5px !important;
+  }
+
+  .sidebar-heading {
+    display: none;
+  }
+
+  .sidebar-link {
+    padding: 9px;
+    font-size: 10px;
+  }
+
+  .sidebar > .mt-auto {
+    width: 100%;
+    flex-wrap: wrap;
+
+    margin: 5px 0 0 !important;
+    padding-top: 8px !important;
+
+    border-top: 1px solid #34445b;
+  }
+
+  .sidebar-status {
+    font-size: 10px;
+  }
+
+  .sidebar > .mt-auto small {
+    display: none;
+  }
+
+  .main-content {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    padding: 16px !important;
+  }
+
+  .chart-container {
+    height: 260px;
+  }
+
+  .zone-box {
+    min-height: 100px;
+    padding: 12px 5px;
+  }
+
+  .zone-box h4 {
+    font-size: 18px;
+  }
+}
+
+
+/* =========================================
+   18. SMALL MOBILE
+========================================= */
+
+@media (max-width: 440px) {
+  .sidebar-link {
+    padding: 8px;
+    font-size: 9px;
+    gap: 5px;
+  }
+
+  .main-content {
+    padding: 12px !important;
+  }
+
+  .chart-container {
+    height: 230px;
+  }
+
+  .main-content .card-body {
+    padding: 16px !important;
+  }
+
+  .zone-box h4 {
+    font-size: 16px;
+  }
+
+  .action-box {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+  }
+}
+.sidebar-link {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#dashboard,
+#temperature-control,
+#ai-prediction,
+#energy-analysis {
+  scroll-margin-top: 100px;
+}
