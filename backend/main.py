@@ -1,4 +1,5 @@
 
+import os
 import time
 from pathlib import Path
 from functools import wraps
@@ -31,12 +32,26 @@ app = FastAPI(
 # 2. CORS CONFIGURATION
 # ============================================================
 
+# Production frontend and local development origins.
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://thermo-ai-one.vercel.app",
+]
+
+# Optional comma-separated list for custom domains.
+extra_frontend_urls = os.getenv("FRONTEND_URL", "")
+allowed_origins.extend(
+    url.strip().rstrip("/")
+    for url in extra_frontend_urls.split(",")
+    if url.strip()
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=allowed_origins,
+    # Supports Vercel preview deployment URLs.
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -49,37 +64,103 @@ app.add_middleware(
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-MODEL_PATH = (
-    PROJECT_ROOT / "zonal_temperature_predictor_v3.joblib"
+# Production environment variables:
+# MODEL_REPO_ID = "your-huggingface-username/thermo-ai-model"
+# MODEL_FILENAME = "zonal_temperature_predictor_v3.joblib"
+# HF_TOKEN = token only if the Hugging Face repository is private
+# HF_HOME = optional cache directory
+
+MODEL_FILENAME = os.getenv(
+    "MODEL_FILENAME",
+    "zonal_temperature_predictor_v3.joblib",
 )
+MODEL_REPO_ID = os.getenv("MODEL_REPO_ID", "").strip()
+HF_TOKEN = os.getenv("HF_TOKEN") or None
+
+LOCAL_MODEL_PATH = Path(
+    os.getenv(
+        "MODEL_LOCAL_PATH",
+        str(PROJECT_ROOT / MODEL_FILENAME),
+    )
+)
+
+MODEL_PATH = None
+MODEL_SOURCE = "not configured"
 
 models = {}
 feature_map = {}
 model_load_error = None
 
-try:
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            f"Model file not found: {MODEL_PATH.name}"
+
+def resolve_model_path():
+    """Download the model from Hugging Face or use the local copy."""
+
+    if MODEL_REPO_ID:
+        try:
+            from huggingface_hub import hf_hub_download
+        except ImportError as error:
+            raise RuntimeError(
+                "huggingface_hub is required when MODEL_REPO_ID is set. "
+                "Add huggingface_hub to requirements.txt."
+            ) from error
+
+        print(
+            f"Downloading {MODEL_FILENAME} from "
+            f"Hugging Face repository {MODEL_REPO_ID}..."
         )
 
+        downloaded_path = hf_hub_download(
+            repo_id=MODEL_REPO_ID,
+            filename=MODEL_FILENAME,
+            token=HF_TOKEN,
+            cache_dir=os.getenv("HF_HOME") or None,
+        )
+        return Path(downloaded_path), "huggingface"
+
+    if LOCAL_MODEL_PATH.is_file():
+        return LOCAL_MODEL_PATH, "local"
+
+    raise FileNotFoundError(
+        "AI model file not found. Configure MODEL_REPO_ID and "
+        "MODEL_FILENAME for Hugging Face deployment, or provide "
+        f"the model locally at: {LOCAL_MODEL_PATH}"
+    )
+
+
+try:
+    MODEL_PATH, MODEL_SOURCE = resolve_model_path()
+
+    print(f"Loading AI model bundle from: {MODEL_PATH}")
     bundle = joblib.load(MODEL_PATH)
 
     models = bundle["models"]
     feature_map = bundle["features"]
+
+    expected_zone_ids = set(range(1, 10))
 
     if len(models) != 9 or len(feature_map) != 9:
         raise ValueError(
             "Expected nine independently trained zonal models."
         )
 
+    if set(models.keys()) != expected_zone_ids:
+        raise ValueError("Model IDs must be exactly 1 through 9.")
+
+    if set(feature_map.keys()) != expected_zone_ids:
+        raise ValueError(
+            "Feature-map IDs must be exactly 1 through 9."
+        )
+
     for model in models.values():
         model.set_params(n_jobs=1)
 
     print("\nNINE ZONAL AI MODELS LOADED SUCCESSFULLY")
+    print(f"Model source: {MODEL_SOURCE}")
 
 except Exception as error:
     model_load_error = str(error)
+    models = {}
+    feature_map = {}
 
     print("\nWARNING: AI MODELS COULD NOT BE LOADED")
     print(model_load_error)
@@ -381,7 +462,8 @@ def model_health():
         "prediction_horizon_minutes": (
             CONTROL_INTERVAL_MINUTES
         ),
-        "model_file": MODEL_PATH.name
+        "model_file": MODEL_FILENAME,
+        "model_source": MODEL_SOURCE
     }
 
 
